@@ -1,0 +1,25 @@
+{% if form.non_field_errors %}
+<div class="errores-formulario" role="alert">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+{% endif %}
+{% for campo in form %}
+  {% if campo.widget_type == 'checkbox' %}
+  <div class="campo{% if campo.errors %} con-error{% endif %}">
+    <div class="campo-casilla">{{ campo }}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label></div>
+    {% for error in campo.errors %}<div class="error-campo">{{ error }}</div>{% endfor %}
+  </div>
+  {% elif campo.widget_type == 'checkboxselectmultiple' %}
+  <div class="campo{% if campo.errors %} con-error{% endif %}">
+    <span class="etiqueta">{{ campo.label }}</span>
+    {{ campo }}
+    {% if campo.help_text %}<div class="ayuda">{{ campo.help_text }}</div>{% endif %}
+    {% for error in campo.errors %}<div class="error-campo">{{ error }}</div>{% endfor %}
+  </div>
+  {% else %}
+  <div class="campo{% if campo.errors %} con-error{% endif %}">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.help_text %}<div class="ayuda">{{ campo.help_text }}</div>{% endif %}
+    {% for error in campo.errors %}<div class="error-campo">{{ error }}</div>{% endfor %}
+  </div>
+  {% endif %}
+{% endfor %}

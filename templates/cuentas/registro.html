@@ -1,0 +1,16 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block acceso %}
+<h2>Crea tu cuenta</h2>
+<p class="entrada">Después podrás registrar tu empresa o unirte a una que ya use Ganadero 360.</p>
+<div class="pestanas">
+  <a href="{% url 'cuentas:ingresar' %}{% if siguiente %}?next={{ siguiente|urlencode }}{% endif %}">Iniciar sesión</a>
+  <a href="{% url 'cuentas:registro' %}{% if siguiente %}?next={{ siguiente|urlencode }}{% endif %}" aria-current="page">Crear cuenta</a>
+</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "includes/campos.html" %}
+  <input type="hidden" name="next" value="{{ siguiente }}">
+  <button class="boton boton-completo" type="submit">Crear cuenta</button>
+</form>
+{% endblock %}

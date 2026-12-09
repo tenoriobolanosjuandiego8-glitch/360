@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Invitar a alguien{% endblock %}
+{% block nav_invitaciones %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'empresas:invitaciones' slug_empresa=empresa.slug %}">← Invitaciones</a></div>
+<div class="encabezado"><div><h1>Invitar a alguien</h1><p>Le enviaremos un enlace y un código. Nadie entra como propietario por invitación.</p></div></div>
+<div class="panel">
+  <form method="post" novalidate data-selector-rol>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="errores-formulario" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+    <div class="campo{% if form.correo.errors %} con-error{% endif %}">
+      <label for="{{ form.correo.id_for_label }}">{{ form.correo.label }}</label>
+      {{ form.correo }}
+      <div class="ayuda">{{ form.correo.help_text }}</div>
+      {% for error in form.correo.errors %}<div class="error-campo">{{ error }}</div>{% endfor %}
+    </div>
+    {% include "empresas/_selector_rol.html" %}
+    <div class="acciones"><button class="boton" type="submit">Enviar invitación</button><a class="boton boton-claro" href="{% url 'empresas:invitaciones' slug_empresa=empresa.slug %}">Cancelar</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Actividad{% endblock %}
+{% block nav_actividad %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Actividad</h1><p>Quién hizo qué en la empresa. Los registros no se pueden editar ni borrar.</p></div></div>
+{% if registros %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Fecha</th><th>Persona</th><th>Qué pasó</th></tr></thead>
+  <tbody>
+  {% for r in registros %}
+    <tr>
+      <td style="white-space:nowrap">{{ r.creado_en|date:"d/m/Y H:i" }}</td>
+      <td>{{ r.usuario.nombre_completo|default:"—" }}</td>
+      <td>{{ r.resumen|default:r.accion }}<br><span class="ayuda">{{ r.accion }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if is_paginated %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Más recientes</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Más antiguos →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="vacio"><p>Todavía no hay actividad registrada.</p></div>
+{% endif %}
+{% endblock %}

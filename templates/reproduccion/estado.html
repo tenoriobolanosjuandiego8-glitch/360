@@ -1,0 +1,32 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Estado de las hembras{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'reproduccion:lista' slug_empresa=empresa.slug %}">← Reproducción</a></div>
+<div class="encabezado"><div><h1>Estado de las hembras</h1><p class="ayuda">Se deduce del último servicio, diagnóstico, parto o aborto de cada hembra activa.</p></div></div>
+<form class="filtros" method="get">
+  <div class="campo"><label for="{{ filtro.finca.id_for_label }}">{{ filtro.finca.label }}</label>{{ filtro.finca }}</div>
+  <div class="campo"><label for="{{ filtro.estado.id_for_label }}">{{ filtro.estado.label }}</label>{{ filtro.estado }}</div>
+  <div class="campo filtros-acciones">
+    <button class="boton" type="submit">Filtrar</button>
+    {% if hay_filtros %}<a class="boton boton-claro" href="{% url 'reproduccion:estado' slug_empresa=empresa.slug %}">Limpiar</a>{% endif %}
+  </div>
+</form>
+{% if filas %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Arete</th><th>Finca</th><th>Estado</th><th>Servicio</th><th>Parto probable</th></tr></thead>
+  <tbody>
+  {% for hembra, estado in filas %}
+    <tr>
+      <td><a class="arete" href="{% url 'ganaderia:detalle' slug_empresa=empresa.slug pk=hembra.pk %}">{{ hembra.numero_arete }}</a></td>
+      <td>{{ hembra.finca.nombre }}</td>
+      <td><span class="etiqueta-estado{% if estado.codigo == 'sin_datos' or estado.codigo == 'vacia' %} apagada{% elif estado.codigo == 'servida' %} tierra{% endif %}">{{ estado.etiqueta }}</span></td>
+      <td>{{ estado.fecha_servicio|date:"d/m/Y"|default:"—" }}</td>
+      <td>{% if estado.fecha_probable_parto %}{{ estado.fecha_probable_parto|date:"d/m/Y" }}<br><span class="ayuda">{% if estado.dias_para_parto >= 0 %}en {{ estado.dias_para_parto }} días{% else %}hace {{ estado.dias_para_parto|cut:"-" }} días{% endif %}</span>{% else %}—{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="vacio"><h3>No hay hembras para mostrar</h3><p>Aparecen las hembras activas dentro de tus fincas, con los filtros elegidos.</p></div>
+{% endif %}
+{% endblock %}

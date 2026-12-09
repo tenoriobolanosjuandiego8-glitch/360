@@ -1,0 +1,7 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Sin permiso{% endblock %}
+{% block acceso %}
+<h2>No tienes permiso para esto</h2>
+<p class="entrada">Tu rol no incluye esta sección, o la empresa está suspendida. Si crees que es un error, habla con quien administra tu empresa.</p>
+<div class="acciones"><a class="boton" href="{% url 'raiz' %}">Volver al inicio</a></div>
+{% endblock %}

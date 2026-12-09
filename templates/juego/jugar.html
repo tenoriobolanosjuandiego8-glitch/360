@@ -1,0 +1,40 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block titulo %}Lluvia de leche{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Lluvia de leche</h1><p>Un descanso para el equipo: atrapa lo bueno con tu balde y esquiva lo malo.</p></div></div>
+<div class="juego">
+  <div>
+    <div class="juego-marcador" aria-live="polite">
+      <span>Puntos: <b id="j-puntos">0</b></span><span>Vidas: <b id="j-vidas">❤❤❤</b></span><span>Nivel: <b id="j-nivel">1</b></span><span id="j-combo" hidden>Combo ×2</span>
+    </div>
+    <div class="juego-escenario" id="juego" data-url="{% url 'juego:puntaje' slug_empresa=empresa.slug %}" data-csrf="{{ csrf_token }}" data-mejor="{{ mejor }}" data-yo="{{ request.user.pk }}">
+      <canvas id="j-lienzo" width="520" height="640" aria-label="Juego Lluvia de leche"></canvas>
+      <div class="juego-cartel" id="j-cartel">
+        <h2 id="j-titulo">¿Listo para ordeñar?</h2>
+        <p id="j-texto">Mueve el balde con el dedo, el mouse o las flechas del teclado.</p>
+        <button class="boton" type="button" id="j-empezar">Jugar</button>
+      </div>
+    </div>
+  </div>
+  <div class="juego-lateral">
+    <section class="bloque">
+      <h2>Cómo se juega</h2>
+      <ul class="juego-ayuda">
+        <li>🥛 Leche: <b>+1</b></li><li>🌾 Pasto fresco: <b>+2</b></li><li>⭐ Gota dorada: <b>+5</b></li>
+        <li>🐛 Garrapata: <b>pierdes una vida</b></li><li>🔔 Alerta roja: <b>pierdes una vida</b></li>
+        <li>Con 10 aciertos seguidos el combo duplica los puntos.</li>
+      </ul>
+    </section>
+    <section class="bloque">
+      <h2>Ranking de {{ empresa.nombre }}</h2>
+      <p class="ayuda">Tu récord: <b id="j-mejor">{{ mejor }}</b></p>
+      <ol class="juego-ranking" id="j-ranking">
+        {% for f in ranking %}<li{% if f.usuario_id == request.user.pk %} class="yo"{% endif %}><span class="nombre">{{ f.nombre }}</span><b>{{ f.puntos }}</b></li>
+        {% empty %}<li class="ayuda" style="counter-increment:none"><span class="nombre">Aún nadie ha jugado. ¡Sé el primero!</span></li>{% endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/juego.js' %}" defer></script>{% endblock %}

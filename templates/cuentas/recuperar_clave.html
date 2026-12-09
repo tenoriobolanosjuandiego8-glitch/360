@@ -1,0 +1,12 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block acceso %}
+<h2>Recupera tu contraseña</h2>
+<p class="entrada">Escribe el correo de tu cuenta. Si existe, te enviaremos un enlace para crear una contraseña nueva.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "includes/campos.html" %}
+  <button class="boton boton-completo" type="submit">Enviar enlace</button>
+</form>
+<p class="pie-formulario"><a href="{% url 'cuentas:ingresar' %}">Volver a iniciar sesión</a></p>
+{% endblock %}

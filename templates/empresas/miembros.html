@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Equipo{% endblock %}
+{% block nav_equipo %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Equipo</h1><p>Personas con acceso a {{ empresa.nombre }}.</p></div>
+  {% if 'miembros.administrar' in permisos_empresa %}<a class="boton" href="{% url 'empresas:invitar' slug_empresa=empresa.slug %}">Invitar a alguien</a>{% endif %}
+</div>
+<div class="tabla-envoltura">
+<table>
+  <thead><tr><th>Nombre</th><th>Rol</th><th>Fincas</th>{% if 'miembros.administrar' in permisos_empresa %}<th><span class="solo-lector">Acciones</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for m in miembros %}
+    <tr>
+      <td><strong>{{ m.usuario.nombre_completo }}</strong>{% if m.pk == membresia.pk %} <span class="etiqueta-estado apagada">Tú</span>{% endif %}<br><span class="ayuda">{{ m.usuario.correo }}</span></td>
+      <td>{{ m.get_rol_display }}</td>
+      <td>{% if m.ve_todas_las_fincas %}Todas{% else %}{% for acceso in m.acceso_fincas.all %}{{ acceso.finca.nombre }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="ayuda">Sin fincas</span>{% endfor %}{% endif %}</td>
+      {% if 'miembros.administrar' in permisos_empresa %}
+      <td class="acciones-fila"><a class="boton boton-claro boton-pequeno" href="{% url 'empresas:miembro_editar' slug_empresa=empresa.slug pk=m.pk %}">{% if m.rol == 'propietario' or m.pk == membresia.pk %}Ver{% else %}Editar{% endif %}</a></td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

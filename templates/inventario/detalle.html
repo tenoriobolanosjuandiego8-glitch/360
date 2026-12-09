@@ -1,0 +1,34 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}{{ producto.nombre }}{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'inventario:lista' slug_empresa=empresa.slug %}">← Inventario</a></div>
+<div class="encabezado">
+  <div><h1>{{ producto.nombre }}</h1><p>{{ producto.finca.nombre }} · {{ producto.get_categoria_display }}{% if not producto.activo %} · <span class="etiqueta-estado apagada">Inactivo</span>{% endif %}</p></div>
+  {% if 'inventario.administrar' in permisos_empresa %}
+  <div class="acciones" style="margin:0">
+    <a class="boton boton-claro" href="{% url 'inventario:editar' slug_empresa=empresa.slug pk=producto.pk %}">Editar</a>
+    {% if producto.activo %}<a class="boton" href="{% url 'inventario:movimiento' slug_empresa=empresa.slug pk=producto.pk %}">Registrar movimiento</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+<div class="cifras">
+  <div><strong>{{ producto.cantidad_actual|floatformat:"-2" }} {{ producto.get_unidad_display|lower }}</strong><span>en existencia{% if producto.bajo_minimo %} · <b class="texto-alerta">por debajo del mínimo</b>{% endif %}</span></div>
+  {% if producto.stock_minimo %}<div><strong>{{ producto.stock_minimo|floatformat:"-2" }}</strong><span>mínimo para avisar</span></div>{% endif %}
+</div>
+{% if producto.notas %}<p>{{ producto.notas }}</p>{% endif %}
+<section class="seccion">
+  <h2>Movimientos</h2>
+  {% if movimientos %}
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>Fecha</th><th>Qué pasó</th><th>Cantidad</th><th>Quedó</th><th>Detalle</th><th>Registró</th></tr></thead>
+    <tbody>{% for m in movimientos %}
+      <tr>
+        <td style="white-space:nowrap">{{ m.fecha|date:"d/m/Y" }}</td><td>{{ m.get_tipo_display }}</td>
+        <td>{{ m.cantidad|floatformat:"-2" }}{% if m.costo_unitario %}<br><span class="ayuda">a ${{ m.costo_unitario|floatformat:"-2" }} c/u</span>{% endif %}</td>
+        <td>{{ m.saldo|floatformat:"-2" }}</td><td>{{ m.detalle|default:"—" }}</td><td>{{ m.registrado_por.nombre_completo|default:"—" }}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<div class="vacio"><p>Este producto aún no tiene movimientos.</p></div>{% endif %}
+</section>
+{% endblock %}

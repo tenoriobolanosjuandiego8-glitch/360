@@ -1,0 +1,59 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Finanzas{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Finanzas</h1></div>
+  <div class="acciones" style="margin:0">
+    <a class="boton boton-claro" href="{% url 'finanzas:resumen' slug_empresa=empresa.slug %}">Resumen del mes</a>
+    <a class="boton boton-claro" href="{% url 'finanzas:exportar' slug_empresa=empresa.slug %}{% if parametros %}?{{ parametros }}{% endif %}">Exportar a CSV</a>
+    {% if puede_administrar %}<a class="boton" href="{% url 'finanzas:crear' slug_empresa=empresa.slug %}">Registrar ingreso o gasto</a>{% endif %}
+  </div>
+</div>
+<form class="filtros" method="get" role="search">
+  <div class="campo"><label for="{{ filtro.q.id_for_label }}">{{ filtro.q.label }}</label>{{ filtro.q }}</div>
+  <div class="campo"><label for="{{ filtro.tipo.id_for_label }}">{{ filtro.tipo.label }}</label>{{ filtro.tipo }}</div>
+  <div class="campo"><label for="{{ filtro.categoria.id_for_label }}">{{ filtro.categoria.label }}</label>{{ filtro.categoria }}</div>
+  <div class="campo"><label for="{{ filtro.finca.id_for_label }}">{{ filtro.finca.label }}</label>{{ filtro.finca }}</div>
+  <div class="campo"><label for="{{ filtro.desde.id_for_label }}">{{ filtro.desde.label }}</label>{{ filtro.desde }}</div>
+  <div class="campo"><label for="{{ filtro.hasta.id_for_label }}">{{ filtro.hasta.label }}</label>{{ filtro.hasta }}</div>
+  <div class="campo filtros-acciones">
+    <button class="boton" type="submit">Filtrar</button>
+    {% if hay_filtros %}<a class="boton boton-claro" href="{% url 'finanzas:lista' slug_empresa=empresa.slug %}">Limpiar</a>{% endif %}
+  </div>
+</form>
+<div class="cifras">
+  <div><strong>${{ ingresos|floatformat:"0g" }}</strong><span>ingresos{% if hay_filtros %} (con los filtros){% endif %}</span></div>
+  <div><strong>${{ gastos|floatformat:"0g" }}</strong><span>gastos</span></div>
+  <div><strong class="{% if balance < 0 %}texto-alerta{% endif %}">${{ balance|floatformat:"0g" }}</strong><span>balance</span></div>
+</div>
+{% if transacciones %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Finca</th><th class="derecha">Monto</th>{% if puede_administrar %}<th><span class="solo-lectores">Acciones</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for t in transacciones %}
+    <tr>
+      <td style="white-space:nowrap">{{ t.fecha|date:"d/m/Y" }}</td>
+      <td>{{ t.descripcion }}{% if t.tercero %}<br><span class="ayuda">{{ t.tercero }}</span>{% endif %}{% if t.animal %}<br><span class="ayuda">Animal {{ t.animal.numero_arete }}</span>{% endif %}</td>
+      <td>{{ t.get_categoria_display }}</td>
+      <td>{{ t.finca.nombre|default:"Toda la empresa" }}</td>
+      <td class="derecha" style="white-space:nowrap"><span class="{% if t.tipo == 'gasto' %}texto-alerta{% endif %}">{% if t.tipo == 'gasto' %}−{% endif %}${{ t.monto|floatformat:"0g" }}</span></td>
+      {% if puede_administrar %}<td><a href="{% url 'finanzas:editar' slug_empresa=empresa.slug pk=t.pk %}">Editar</a></td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if is_paginated %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">← Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="vacio">
+  {% if hay_filtros %}<h3>No hay movimientos con esos filtros</h3><p>Prueba quitando alguno o usa «Limpiar».</p>
+  {% else %}<h3>Aún no hay ingresos ni gastos</h3><p>Registra las ventas y los gastos para ver el balance de la empresa.</p>
+  {% if puede_administrar %}<a class="boton" href="{% url 'finanzas:crear' slug_empresa=empresa.slug %}">Registrar el primero</a>{% endif %}{% endif %}
+</div>
+{% endif %}
+{% endblock %}

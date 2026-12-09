@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Empleados{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Empleados</h1></div>
+  {% if 'empleados.administrar' in permisos_empresa %}<a class="boton" href="{% url 'empleados:crear' slug_empresa=empresa.slug %}">Nuevo empleado</a>{% endif %}
+</div>
+<form class="filtros" method="get" role="search">
+  <div class="campo"><label for="{{ filtro.q.id_for_label }}">{{ filtro.q.label }}</label>{{ filtro.q }}</div>
+  <div class="campo"><label for="{{ filtro.finca.id_for_label }}">{{ filtro.finca.label }}</label>{{ filtro.finca }}</div>
+  <div class="campo"><label for="{{ filtro.estado.id_for_label }}">{{ filtro.estado.label }}</label>{{ filtro.estado }}</div>
+  <div class="campo filtros-acciones"><button class="boton" type="submit">Filtrar</button>{% if hay_filtros %}<a class="boton boton-claro" href="{% url 'empleados:lista' slug_empresa=empresa.slug %}">Limpiar</a>{% endif %}</div>
+</form>
+{% if empleados %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Nombre</th><th>Cargo</th><th>Finca</th><th>Teléfono</th><th>Estado</th></tr></thead>
+  <tbody>{% for e in empleados %}
+    <tr>
+      <td><a href="{% url 'empleados:detalle' slug_empresa=empresa.slug pk=e.pk %}">{{ e.nombre_completo }}</a></td>
+      <td>{{ e.cargo }}</td><td>{{ e.finca.nombre|default:"—" }}</td><td>{{ e.telefono|default:"—" }}</td>
+      <td><span class="etiqueta-estado{% if e.estado != 'activo' %} apagada{% endif %}">{{ e.get_estado_display }}</span></td>
+    </tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if is_paginated %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">← Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="vacio">{% if hay_filtros %}<h3>No hay empleados con esos filtros</h3><p>Usa «Limpiar» para ver a todos.</p>{% else %}<h3>Aún no hay empleados</h3><p>Registra a las personas que trabajan en tus fincas.</p>
+{% if 'empleados.administrar' in permisos_empresa %}<a class="boton" href="{% url 'empleados:crear' slug_empresa=empresa.slug %}">Registrar al primero</a>{% endif %}{% endif %}</div>
+{% endif %}
+{% endblock %}

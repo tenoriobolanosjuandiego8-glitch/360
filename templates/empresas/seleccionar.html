@@ -1,0 +1,16 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Elegir empresa{% endblock %}
+{% block acceso %}
+<h2>¿A qué empresa quieres entrar?</h2>
+<p class="entrada">Cada empresa tiene su propio espacio, y tu rol puede ser distinto en cada una.</p>
+<div class="opciones-inicio">
+  {% for m in membresias %}
+  <a class="opcion-inicio" href="{% url 'empresas:inicio' slug_empresa=m.empresa.slug %}">
+    <strong>{{ m.empresa.nombre }}</strong>
+    <span>{{ m.get_rol_display }}</span>
+  </a>
+  {% endfor %}
+</div>
+<p><a class="boton boton-claro boton-completo" href="{% url 'empresas:comenzar' %}">Crear otra empresa o unirme a una</a></p>
+<form method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button class="enlace-boton" type="submit">Cerrar sesión</button></form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Transferir la propiedad{% endblock %}
+{% block nav_configuracion %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'empresas:configuracion' slug_empresa=empresa.slug %}">← Datos de la empresa</a></div>
+<div class="encabezado"><div><h1>Transferir la propiedad</h1><p>La empresa siempre tiene un solo propietario. Quien la reciba controlará el plan y podrá cambiar a los administradores.</p></div></div>
+<div class="panel">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/campos.html" %}
+    <div class="acciones"><button class="boton boton-peligro" type="submit">Transferir la propiedad</button><a class="boton boton-claro" href="{% url 'empresas:configuracion' slug_empresa=empresa.slug %}">Cancelar</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% if messages %}
+<ul class="avisos" role="status">
+  {% for aviso in messages %}<li class="aviso {{ aviso.tags }}">{{ aviso }}</li>{% endfor %}
+</ul>
+{% endif %}

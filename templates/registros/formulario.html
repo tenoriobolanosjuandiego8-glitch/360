@@ -1,0 +1,16 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url volver slug_empresa=empresa.slug %}">← Volver</a></div>
+<div class="encabezado"><div><h1>{{ titulo }}</h1>{% if ayuda %}<p class="ayuda">{{ ayuda }}</p>{% endif %}</div></div>
+<div class="panel">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/campos.html" %}
+    <div class="acciones">
+      <button class="boton" type="submit">{{ etiqueta_boton }}</button>
+      <a class="boton boton-claro" href="{% url volver slug_empresa=empresa.slug %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

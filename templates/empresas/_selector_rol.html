@@ -1,0 +1,17 @@
+<fieldset class="opciones-rol">
+  <legend>Rol</legend>
+  {% for o in form.opciones_de_rol %}
+  <label class="opcion-rol">
+    <input type="radio" name="rol" value="{{ o.valor }}" data-todas-las-fincas="{% if o.todas_las_fincas %}1{% else %}0{% endif %}" {% if form.rol.value == o.valor %}checked{% endif %}>
+    <span><strong>{{ o.etiqueta }}</strong><span>{{ o.descripcion }}</span></span>
+  </label>
+  {% endfor %}
+  {% for error in form.rol.errors %}<div class="error-campo">{{ error }}</div>{% endfor %}
+</fieldset>
+<div class="campo{% if form.fincas.errors %} con-error{% endif %}" data-bloque-fincas style="margin-top:18px">
+  <span class="etiqueta">{{ form.fincas.label }}</span>
+  {{ form.fincas }}
+  <div class="ayuda">{{ form.fincas.help_text }}</div>
+  {% for error in form.fincas.errors %}<div class="error-campo">{{ error }}</div>{% endfor %}
+  {% if not form.fincas.field.queryset.exists %}<div class="ayuda">Aún no hay fincas. Crea una primero para poder asignarla.</div>{% endif %}
+</div>

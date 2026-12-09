@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Peso de {{ animal.numero_arete }}{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'ganaderia:detalle' slug_empresa=empresa.slug pk=animal.pk %}">← Animal {{ animal.numero_arete }}</a></div>
+<div class="encabezado">
+  <div><h1>Peso de <span class="arete" style="font-size:1.4rem">{{ animal.numero_arete }}</span></h1></div>
+  {% if 'pesajes.administrar' in permisos_empresa and animal.estado == 'activo' %}<a class="boton" href="{% url 'pesajes:crear' slug_empresa=empresa.slug %}?animal={{ animal.pk }}">Registrar peso</a>{% endif %}
+</div>
+{% if resumen %}
+<div class="cifras">
+  <div><strong>{% if resumen.total >= 0 %}+{% endif %}{{ resumen.total }} kg</strong><span>en {{ resumen.dias }} días</span></div>
+  <div><strong>{{ resumen.gdp }} g/día</strong><span>ganancia diaria promedio</span></div>
+</div>
+{% endif %}
+{% if grafica %}
+<figure class="grafica">
+  <svg viewBox="0 0 {{ grafica.ancho }} {{ grafica.alto }}" role="img" aria-label="Evolución del peso de {{ animal.numero_arete }}">
+    <polyline points="{{ grafica.linea }}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+    {% for p in grafica.puntos %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="4"><title>{{ p.fecha|date:"d/m/Y" }}: {{ p.peso }} kg</title></circle>{% endfor %}
+  </svg>
+  <figcaption>De {{ grafica.minimo|floatformat:"-1" }} kg a {{ grafica.maximo|floatformat:"-1" }} kg (mínimo y máximo registrados).</figcaption>
+</figure>
+{% endif %}
+{% if filas %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Fecha</th><th>Peso</th><th>Cambio</th><th>Días</th><th>Ganancia diaria</th></tr></thead>
+  <tbody>
+  {% for fila in filas %}
+    <tr>
+      <td>{{ fila.pesaje.fecha|date:"d/m/Y" }}</td>
+      <td>{{ fila.pesaje.peso_kg }} kg</td>
+      <td>{% if fila.diferencia is not None %}{% if fila.diferencia >= 0 %}+{% endif %}{{ fila.diferencia }} kg{% else %}—{% endif %}</td>
+      <td>{{ fila.dias|default:"—" }}</td>
+      <td>{% if fila.gdp is not None %}{{ fila.gdp }} g/día{% else %}—{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="vacio"><h3>Este animal aún no tiene pesajes</h3><p>Con dos o más pesajes verás cuánto gana por día.</p></div>
+{% endif %}
+{% endblock %}

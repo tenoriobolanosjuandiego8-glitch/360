@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Razas{% endblock %}
+{% block nav_razas %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Razas</h1><p>El catálogo de razas es propio de tu empresa.</p></div>
+  {% if 'animales.administrar' in permisos_empresa %}<a class="boton" href="{% url 'ganaderia:raza_crear' slug_empresa=empresa.slug %}">Nueva raza</a>{% endif %}
+</div>
+{% if razas %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Raza</th><th>Especie</th><th>Descripción</th>{% if 'animales.administrar' in permisos_empresa %}<th><span class="solo-lector">Acciones</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for raza in razas %}
+    <tr>
+      <td><strong>{{ raza.nombre }}</strong></td>
+      <td>{{ raza.get_especie_display }}</td>
+      <td>{{ raza.descripcion|default:"—" }}</td>
+      {% if 'animales.administrar' in permisos_empresa %}<td class="acciones-fila"><a class="boton boton-claro boton-pequeno" href="{% url 'ganaderia:raza_editar' slug_empresa=empresa.slug pk=raza.pk %}">Editar</a></td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="vacio"><h3>Aún no hay razas</h3><p>Agrega las que manejas (por ejemplo Holstein o Brahman) para asignarlas a tus animales.</p>
+{% if 'animales.administrar' in permisos_empresa %}<a class="boton" href="{% url 'ganaderia:raza_crear' slug_empresa=empresa.slug %}">Crear la primera raza</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

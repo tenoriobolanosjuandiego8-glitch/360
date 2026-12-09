@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}{{ reporte.titulo }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>{{ reporte.titulo }}</h1><p class="ayuda">{{ reporte.descripcion }}</p></div>
+  {% if columnas and filas %}<a class="boton boton-claro" href="?{{ parametros }}{% if parametros %}&{% endif %}formato=csv">Descargar CSV</a>{% endif %}
+</div>
+<form class="filtros" method="get">
+  {% if reporte.usa_fechas %}
+  <div class="campo"><label for="{{ formulario.desde.id_for_label }}">Desde</label>{{ formulario.desde }}{{ formulario.desde.errors }}</div>
+  <div class="campo"><label for="{{ formulario.hasta.id_for_label }}">Hasta</label>{{ formulario.hasta }}{{ formulario.hasta.errors }}</div>
+  {% endif %}
+  <div class="campo"><label for="{{ formulario.finca.id_for_label }}">Finca</label>{{ formulario.finca }}</div>
+  <div class="campo filtros-acciones"><button class="boton" type="submit">Ver reporte</button></div>
+</form>
+{% if columnas %}
+  {% if filas %}
+  <div class="tabla-envoltura"><table class="tabla tabla-reporte">
+    <thead><tr>{% for c in columnas %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for fila in filas %}<tr>{% for c in fila %}<td{% if c.num %} class="num"{% endif %}>{{ c.v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    {% if totales %}<tfoot><tr>{% for c in totales %}<td{% if c.num %} class="num"{% endif %}>{{ c.v }}</td>{% endfor %}</tr></tfoot>{% endif %}
+  </table></div>
+  {% else %}<div class="vacio"><h3>Sin datos en este periodo</h3><p>Cambia las fechas o la finca para ver resultados.</p></div>{% endif %}
+{% endif %}
+<p><a href="{% url 'panel:reportes' slug_empresa=empresa.slug %}">← Todos los reportes</a></p>
+{% endblock %}

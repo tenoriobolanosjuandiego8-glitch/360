@@ -1,0 +1,73 @@
+{# Bloques del panel de inicio. Solo existen los que el rol puede ver (ver panel/servicios.py). #}
+{% load l10n %}
+<div class="panel-rejilla">
+  {% if panel.alertas %}
+  <section class="bloque b-alertas">
+    <h2>Alertas</h2>
+    <div class="cifras"><div class="cifra"><b>{{ panel.alertas.total }}</b><span>activas</span></div><div class="cifra"><b>{{ panel.alertas.urgentes }}</b><span>urgentes</span></div></div>
+    {% if panel.alertas.recientes %}<ul>{% for a in panel.alertas.recientes %}<li><a href="{{ a.enlace }}">{{ a.titulo }}</a></li>{% endfor %}</ul>{% else %}<p class="ayuda">No hay alertas urgentes.</p>{% endif %}
+    <p class="pie"><a href="{% url 'alertas:lista' slug_empresa=empresa.slug %}">Ver todas las alertas</a></p>
+  </section>
+  {% endif %}
+
+  {% if panel.tareas %}
+  <section class="bloque b-tareas">
+    <h2>Tareas</h2>
+    <div class="cifras"><div class="cifra"><b>{{ panel.tareas.abiertas }}</b><span>abiertas</span></div><div class="cifra"><b>{{ panel.tareas.vencidas }}</b><span>vencidas</span></div><div class="cifra"><b>{{ panel.tareas.mias }}</b><span>mías</span></div></div>
+    <p class="pie"><a href="{% url 'tareas:lista' slug_empresa=empresa.slug %}">Ir a tareas</a></p>
+  </section>
+  {% endif %}
+
+  {% if panel.animales %}
+  <section class="bloque {% if not panel.animales.grafica %}sin-grafica{% endif %} b-animales">
+    <h2>Animales activos por finca</h2>
+    <div class="cifras"><div class="cifra"><b>{{ panel.animales.total }}</b><span>activos</span></div><div class="cifra"><b>{{ panel.animales.hembras }}</b><span>hembras</span></div><div class="cifra"><b>{{ panel.animales.machos }}</b><span>machos</span></div></div>
+    {% if panel.animales.grafica %}<div class="lienzo"><canvas data-grafica="grafica-animales" role="img" aria-label="Animales activos por finca"></canvas></div>{{ panel.animales.grafica|json_script:"grafica-animales" }}{% endif %}
+  </section>
+  {% endif %}
+
+  {% if panel.produccion %}
+  <section class="bloque b-leche">
+    <h2>Leche, últimos 14 días</h2>
+    {% if panel.produccion.hay_datos %}
+    <div class="cifras"><div class="cifra"><b>{{ panel.produccion.total|floatformat:0 }}</b><span>litros</span></div><div class="cifra"><b>{{ panel.produccion.promedio|floatformat:1 }}</b><span>litros por día</span></div></div>
+    <div class="lienzo"><canvas data-grafica="grafica-produccion" role="img" aria-label="Litros de leche por día"></canvas></div>{{ panel.produccion.grafica|json_script:"grafica-produccion" }}
+    {% else %}<p class="ayuda">Aún no hay ordeños en este periodo.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if panel.reproduccion %}
+  <section class="bloque b-repro">
+    <h2>Reproducción</h2>
+    {% if panel.reproduccion.total %}
+    <div class="cifras"><div class="cifra"><b>{{ panel.reproduccion.total }}</b><span>hembras</span></div><div class="cifra"><b>{{ panel.reproduccion.gestantes }}</b><span>gestantes</span></div></div>
+    {% if panel.reproduccion.grafica %}<div class="lienzo"><canvas data-grafica="grafica-reproduccion" role="img" aria-label="Hembras por estado reproductivo"></canvas></div>{{ panel.reproduccion.grafica|json_script:"grafica-reproduccion" }}{% endif %}
+    {% if panel.reproduccion.proximos_partos %}<ul>{% for hembra, estado in panel.reproduccion.proximos_partos %}<li>{{ hembra.numero_arete }}: parto probable el {{ estado.fecha_probable_parto|date:"d/m/Y" }}</li>{% endfor %}</ul>{% endif %}
+    {% else %}<p class="ayuda">No hay hembras activas registradas.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if panel.sanidad %}
+  <section class="bloque b-sanidad">
+    <h2>Sanidad</h2>
+    <div class="cifras"><div class="cifra"><b>{{ panel.sanidad.vencidas }}</b><span>vencidas</span></div><div class="cifra"><b>{{ panel.sanidad.proximas }}</b><span>próximas (14 días)</span></div><div class="cifra"><b>{{ panel.sanidad.en_retiro }}</b><span>en retiro</span></div></div>
+    <p class="pie"><a href="{% url 'sanidad:lista' slug_empresa=empresa.slug %}">Ver eventos sanitarios</a></p>
+  </section>
+  {% endif %}
+
+  {% if panel.inventario %}
+  <section class="bloque b-inventario">
+    <h2>Inventario</h2>
+    <div class="cifras"><div class="cifra"><b>{{ panel.inventario.cantidad }}</b><span>productos en el mínimo o por debajo</span></div></div>
+    {% if panel.inventario.ejemplos %}<ul>{% for p in panel.inventario.ejemplos %}<li>{{ p.nombre }}: {{ p.cantidad_actual|floatformat:"-2" }} {{ p.get_unidad_display }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if panel.finanzas %}
+  <section class="bloque b-finanzas">
+    <h2>Finanzas del mes</h2>
+    <div class="cifras"><div class="cifra"><b>${{ panel.finanzas.ingresos|floatformat:0 }}</b><span>ingresos</span></div><div class="cifra"><b>${{ panel.finanzas.gastos|floatformat:0 }}</b><span>gastos</span></div><div class="cifra"><b>${{ panel.finanzas.balance|floatformat:0 }}</b><span>balance</span></div></div>
+    {% if panel.finanzas.grafica %}<div class="lienzo"><canvas data-grafica="grafica-finanzas" role="img" aria-label="Ingresos y gastos de los últimos seis meses"></canvas></div>{{ panel.finanzas.grafica|json_script:"grafica-finanzas" }}{% endif %}
+  </section>
+  {% endif %}
+</div>

@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Resumen financiero{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'finanzas:lista' slug_empresa=empresa.slug %}">← Finanzas</a></div>
+<div class="encabezado">
+  <div><h1>Resumen de {{ resumen.desde|date:"F \d\e Y" }}</h1></div>
+  <nav class="selector-periodo" aria-label="Mes">
+    <a class="boton boton-claro" href="?mes={{ mes_anterior }}">← Mes anterior</a>
+    {% if mes_siguiente %}<a class="boton boton-claro" href="?mes={{ mes_siguiente }}">Mes siguiente →</a>{% endif %}
+  </nav>
+</div>
+<div class="cifras">
+  <div><strong>${{ resumen.ingresos|floatformat:"0g" }}</strong><span>ingresos</span></div>
+  <div><strong>${{ resumen.gastos|floatformat:"0g" }}</strong><span>gastos</span></div>
+  <div><strong class="{% if resumen.balance < 0 %}texto-alerta{% endif %}">${{ resumen.balance|floatformat:"0g" }}</strong><span>balance del mes</span></div>
+</div>
+{% if grafica %}
+<figure class="grafica grafica-doble">
+  <svg viewBox="0 0 {{ grafica.ancho }} {{ grafica.alto }}" role="img" aria-label="Ingresos y gastos de los últimos seis meses">
+    {% for b in grafica.barras %}<rect class="barra-{{ b.clase }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.ancho }}" height="{{ b.alto }}" rx="2"><title>{{ b.mes }}/{{ b.anio }} · {{ b.clase }}: ${{ b.valor|floatformat:"0g" }}</title></rect>{% endfor %}
+    {% for e in grafica.etiquetas %}<text x="{{ e.x }}" y="{{ grafica.y_etiqueta }}" text-anchor="middle">{{ e.texto }}</text>{% endfor %}
+  </svg>
+  <figcaption><span class="leyenda leyenda-ingresos"></span> Ingresos <span class="leyenda leyenda-gastos"></span> Gastos · últimos seis meses</figcaption>
+</figure>
+{% else %}
+<div class="vacio"><h3>Sin movimientos en estos meses</h3><p>Cuando registres ingresos y gastos verás aquí la comparación mensual.</p></div>
+{% endif %}
+<div class="dos-columnas">
+  <section class="seccion"><h2>En qué se gasta</h2>
+    {% for c in resumen.por_categoria.gasto %}<div class="barra-fila"><span>{{ c.categoria }}</span><strong>${{ c.total|floatformat:"0g" }}</strong><small>{{ c.porcentaje }}%</small></div>{% empty %}<p class="ayuda">Sin gastos este mes.</p>{% endfor %}
+  </section>
+  <section class="seccion"><h2>De dónde entra</h2>
+    {% for c in resumen.por_categoria.ingreso %}<div class="barra-fila"><span>{{ c.categoria }}</span><strong>${{ c.total|floatformat:"0g" }}</strong><small>{{ c.porcentaje }}%</small></div>{% empty %}<p class="ayuda">Sin ingresos este mes.</p>{% endfor %}
+  </section>
+</div>
+{% if resumen.compras_de_inventario %}<p class="ayuda">Además, en inventario registraste compras por ${{ resumen.compras_de_inventario|floatformat:"0g" }} este mes. Si aún no las anotaste como gasto, hazlo para que cuenten en el balance.</p>{% endif %}
+{% endblock %}

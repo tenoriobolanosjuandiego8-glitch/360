@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}{{ empleado.nombre_completo }}{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'empleados:lista' slug_empresa=empresa.slug %}">← Empleados</a></div>
+<div class="encabezado">
+  <div><h1>{{ empleado.nombre_completo }}</h1><p><span class="etiqueta-estado{% if empleado.estado != 'activo' %} apagada{% endif %}">{{ empleado.get_estado_display }}</span></p></div>
+  {% if 'empleados.administrar' in permisos_empresa %}<a class="boton boton-claro" href="{% url 'empleados:editar' slug_empresa=empresa.slug pk=empleado.pk %}">Editar</a>{% endif %}
+</div>
+<div class="panel ancho">
+  <dl class="ficha">
+    <div><dt>Cargo</dt><dd>{{ empleado.cargo }}</dd></div>
+    <div><dt>Finca</dt><dd>{{ empleado.finca.nombre|default:"—" }}</dd></div>
+    <div><dt>Teléfono</dt><dd>{{ empleado.telefono|default:"—" }}</dd></div>
+    <div><dt>Ingreso</dt><dd>{{ empleado.fecha_ingreso|date:"d/m/Y" }}</dd></div>
+    {% if empleado.fecha_retiro %}<div><dt>Retiro</dt><dd>{{ empleado.fecha_retiro|date:"d/m/Y" }}</dd></div>{% endif %}
+    {% if 'empleados.administrar' in permisos_empresa %}<div><dt>Cédula</dt><dd>{{ empleado.documento|default:"—" }}</dd></div>{% endif %}
+    {% if 'finanzas.ver' in permisos_empresa %}<div><dt>Salario mensual</dt><dd>{% if empleado.salario_mensual is not None %}${{ empleado.salario_mensual|floatformat:"0g" }}{% else %}—{% endif %}</dd></div>{% endif %}
+  </dl>
+  {% if empleado.notas %}<p style="margin-top:20px">{{ empleado.notas }}</p>{% endif %}
+</div>
+{% endblock %}

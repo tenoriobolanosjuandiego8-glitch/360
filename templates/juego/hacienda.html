@@ -1,0 +1,35 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block titulo %}Mi hacienda{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Mi hacienda</h1><p>Ordeña, vende al mejor precio y haz crecer tu propia finca. El progreso se guarda solo.</p></div></div>
+<div class="hacienda" id="hacienda" data-url="{% url 'juego:hacienda_guardar' slug_empresa=empresa.slug %}" data-csrf="{{ csrf_token }}" data-yo="{{ request.user.pk }}">
+  <div class="hac-izq">
+    <div class="hac-cifras">
+      <div class="hac-cifra"><span>Leche almacenada</span><b id="h-litros">0</b><small>litros</small></div>
+      <div class="hac-cifra"><span>Dinero</span><b id="h-pesos">$0</b><small id="h-prod">0 L/s</small></div>
+      <div class="hac-cifra"><span>Precio del litro</span><b id="h-precio">$1</b><small id="h-tendencia">estable</small></div>
+    </div>
+    <div class="hac-potrero" id="h-potrero" aria-hidden="true"></div>
+    <div class="hac-acciones">
+      <button class="hac-vaca" id="h-ordenar" type="button" aria-label="Ordeñar"><span class="hac-emoji">🐄</span><span>¡Ordeñar!</span><small id="h-clic">+1 L por toque</small></button>
+      <button class="boton hac-vender" id="h-vender" type="button">Vender la leche</button>
+    </div>
+    <section class="bloque hac-novedades"><h2>Novedades de la finca</h2><div id="h-evento"></div><ul id="h-registro" class="hac-registro"></ul></section>
+  </div>
+  <div class="hac-der">
+    <section class="bloque"><h2>Mejoras</h2><div id="h-tienda" class="hac-tienda"></div></section>
+    <section class="bloque"><h2>Logros <span class="hac-contador" id="h-logros-n"></span></h2><div id="h-logros" class="hac-logros"></div></section>
+    <section class="bloque">
+      <h2>Ranking de {{ empresa.nombre }}</h2>
+      <p class="ayuda">Se ordena por el dinero ganado en total.</p>
+      <ol class="juego-ranking" id="h-ranking">
+        {% for f in ranking %}<li{% if f.usuario_id == request.user.pk %} class="yo"{% endif %}><span class="nombre">{{ f.nombre }}</span><b>${{ f.puntos }}</b></li>
+        {% empty %}<li class="ayuda" style="counter-increment:none"><span class="nombre">Aún nadie ha jugado. ¡Sé el primero!</span></li>{% endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+{{ estado_guardado|json_script:"h-estado" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/hacienda.js' %}" defer></script>{% endblock %}

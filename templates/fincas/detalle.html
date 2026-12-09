@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}{{ finca.nombre }}{% endblock %}
+{% block nav_fincas %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'fincas:lista' slug_empresa=empresa.slug %}">← Fincas</a></div>
+<div class="encabezado">
+  <div><h1>{{ finca.nombre }}</h1><p><span class="etiqueta-estado{% if finca.estado != 'activa' %} apagada{% endif %}">{{ finca.get_estado_display }}</span></p></div>
+  {% if 'fincas.administrar' in permisos_empresa %}<a class="boton boton-claro" href="{% url 'fincas:editar' slug_empresa=empresa.slug pk=finca.pk %}">Editar finca</a>{% endif %}
+</div>
+{% if finca.foto %}<img class="foto-ficha foto-ancha" src="{% url 'fincas:foto' slug_empresa=empresa.slug pk=finca.pk %}" alt="Fotografía de la finca {{ finca.nombre }}">{% endif %}
+<div class="panel ancho">
+  <dl class="ficha">
+    <div><dt>Ubicación</dt><dd>{{ finca.municipio }}{% if finca.municipio and finca.departamento %}, {% endif %}{{ finca.departamento|default:"—" }}</dd></div>
+    <div><dt>Dirección o referencia</dt><dd>{{ finca.direccion|default:"—" }}</dd></div>
+    <div><dt>Área</dt><dd>{% if finca.area_hectareas %}{{ finca.area_hectareas }} ha{% else %}—{% endif %}</dd></div>
+    <div><dt>Capacidad aproximada</dt><dd>{% if finca.capacidad %}{{ finca.capacidad }} animales{% else %}—{% endif %}</dd></div>
+    <div><dt>Responsable</dt><dd>{% if finca.responsable %}{{ finca.responsable.usuario.nombre_completo }}{% else %}—{% endif %}</dd></div>
+  </dl>
+  {% if finca.descripcion %}<p style="margin-top:20px">{{ finca.descripcion }}</p>{% endif %}
+</div>
+{% if total_animales is not None %}
+<section class="seccion" style="margin-top:34px">
+  <h2>Animales de esta finca ({{ total_animales }})</h2>
+  {% if animales_recientes %}
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>Arete</th><th>Nombre</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for animal in animales_recientes %}
+      <tr>
+        <td><a class="arete" href="{% url 'ganaderia:detalle' slug_empresa=empresa.slug pk=animal.pk %}">{{ animal.numero_arete }}</a></td>
+        <td>{{ animal.nombre|default:"—" }}</td>
+        <td><span class="etiqueta-estado">{{ animal.get_estado_display }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <div class="vacio"><p>Esta finca todavía no tiene animales registrados.</p></div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

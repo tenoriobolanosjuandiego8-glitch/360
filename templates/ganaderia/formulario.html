@@ -1,0 +1,17 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block nav_animales %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'ganaderia:lista' slug_empresa=empresa.slug %}">← Animales</a></div>
+<div class="encabezado"><div><h1>{{ titulo }}</h1></div></div>
+<div class="panel">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% include "includes/campos.html" %}
+    <div class="acciones">
+      <button class="boton" type="submit">Guardar animal</button>
+      <a class="boton boton-claro" href="{% if object %}{% url 'ganaderia:detalle' slug_empresa=empresa.slug pk=object.pk %}{% else %}{% url 'ganaderia:lista' slug_empresa=empresa.slug %}{% endif %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

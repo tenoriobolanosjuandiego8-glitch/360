@@ -1,0 +1,17 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block acceso %}
+<h2>¡Hola de nuevo!</h2>
+<p class="entrada">Entra para ver cómo van tus fincas, tus animales y las tareas de hoy.</p>
+<div class="pestanas">
+  <a href="{% url 'cuentas:ingresar' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" aria-current="page">Iniciar sesión</a>
+  <a href="{% url 'cuentas:registro' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Crear cuenta</a>
+</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "includes/campos.html" %}
+  <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+  <button class="boton boton-completo" type="submit">Ingresar</button>
+</form>
+<p class="pie-formulario"><a href="{% url 'cuentas:recuperar_clave' %}">¿Olvidaste tu contraseña?</a></p>
+{% endblock %}

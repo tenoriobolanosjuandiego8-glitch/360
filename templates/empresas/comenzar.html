@@ -1,0 +1,17 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Comenzar{% endblock %}
+{% block acceso %}
+<h2>¿Cómo quieres comenzar?</h2>
+<p class="entrada">Puedes hacer las dos cosas: una cuenta puede pertenecer a varias empresas, con un rol distinto en cada una.</p>
+<div class="opciones-inicio">
+  <a class="opcion-inicio" href="{% url 'empresas:crear' %}">
+    <strong>Crear una empresa ganadera</strong>
+    <span>Registra tu empresa y tus fincas. Quedas como propietario.</span>
+  </a>
+  <a class="opcion-inicio" href="{% url 'empresas:unirse' %}">
+    <strong>Unirme a una empresa</strong>
+    <span>Usa el código de invitación que te dio el administrador.</span>
+  </a>
+</div>
+<form method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button class="enlace-boton" type="submit">Cerrar sesión</button></form>
+{% endblock %}

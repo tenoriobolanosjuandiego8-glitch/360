@@ -1,0 +1,32 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}{{ miembro.usuario.nombre_completo }}{% endblock %}
+{% block nav_equipo %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'empresas:miembros' slug_empresa=empresa.slug %}">← Equipo</a></div>
+<div class="encabezado"><div><h1>{{ miembro.usuario.nombre_completo }}</h1><p>{{ miembro.usuario.correo }} · {{ miembro.get_rol_display }}</p></div></div>
+
+{% if editable %}
+<div class="panel">
+  <form method="post" novalidate data-selector-rol>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="errores-formulario" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+    {% include "empresas/_selector_rol.html" %}
+    <div class="acciones"><button class="boton" type="submit">Guardar cambios</button><a class="boton boton-claro" href="{% url 'empresas:miembros' slug_empresa=empresa.slug %}">Cancelar</a></div>
+  </form>
+</div>
+<div class="zona-peligro">
+  <h2>Retirar de la empresa</h2>
+  <p class="ayuda">Perderá el acceso al instante. Sus registros anteriores se conservan.</p>
+  <form method="post" action="{% url 'empresas:miembro_retirar' slug_empresa=empresa.slug pk=miembro.pk %}">
+    {% csrf_token %}
+    <button class="boton boton-peligro" type="submit">Retirar a {{ miembro.usuario.nombres }}</button>
+  </form>
+</div>
+{% else %}
+<div class="vacio">
+  {% if miembro.rol == 'propietario' %}<p>El propietario no se puede editar ni retirar. Para cambiarlo, usa la transferencia de propiedad.</p>
+  {% elif miembro.pk == membresia.pk %}<p>No puedes cambiar tu propio rol. Pídele a otro administrador que lo haga.</p>
+  {% else %}<p>Solo el propietario puede cambiar o retirar a un administrador.</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

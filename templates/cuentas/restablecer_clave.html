@@ -1,0 +1,17 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Nueva contraseña{% endblock %}
+{% block acceso %}
+{% if validlink %}
+<h2>Crea tu nueva contraseña</h2>
+<p class="entrada">Elige una contraseña de al menos 8 caracteres que no sea común.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "includes/campos.html" %}
+  <button class="boton boton-completo" type="submit">Guardar contraseña</button>
+</form>
+{% else %}
+<h2>Este enlace ya no sirve</h2>
+<p class="entrada">Venció o ya se usó. Pide uno nuevo para cambiar tu contraseña.</p>
+<div class="acciones"><a class="boton" href="{% url 'cuentas:recuperar_clave' %}">Pedir un enlace nuevo</a></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% autoescape off %}Hola {{ user.nombres }},
+
+Pediste cambiar la contraseña de tu cuenta en Ganadero 360.
+
+Abre este enlace para crear una contraseña nueva:
+{{ protocol }}://{{ domain }}{% url 'cuentas:restablecer_clave' uidb64=uid token=token %}
+
+Si no fuiste tú, ignora este mensaje: tu contraseña actual sigue igual.
+{% endautoescape %}

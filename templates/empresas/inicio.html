@@ -1,0 +1,45 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block nav_inicio %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>{{ saludo }}, {{ request.user.nombres }}</h1><p>Así va <strong>{{ empresa.nombre }}</strong> hoy. Entraste como {{ membresia.get_rol_display|lower }}.</p></div>
+</div>
+
+<div class="cifras cifras-tarjetas">
+  <div class="cifra"><b>{{ total_fincas }}</b><span>{% if membresia.ve_todas_las_fincas %}Fincas{% else %}Fincas asignadas{% endif %}</span></div>
+  {% if total_animales is not None %}<div class="cifra"><b>{{ total_animales }}</b><span>Animales registrados</span></div>{% endif %}
+  {% if total_miembros is not None %}<div class="cifra"><b>{{ total_miembros }}</b><span>Personas en el equipo</span></div>{% endif %}
+</div>
+
+{% if panel %}{% include 'panel/bloques.html' %}{% endif %}
+
+<a class="invitacion-juego" href="{% url 'juego:hacienda' slug_empresa=empresa.slug %}">
+  <span class="invitacion-icono" aria-hidden="true">🥛</span>
+  <span><strong>¿Un descansito?</strong> Administra «Mi hacienda» o atrapa leche en «Lluvia de leche» y compite con tu equipo.</span>
+</a>
+
+{% if pasos %}
+<section class="seccion">
+  <h2>Para empezar, sigue estos pasos</h2>
+  <ul class="pasos">
+    {% for texto, hecho, enlace in pasos %}
+    <li class="{% if hecho %}hecho{% endif %}">
+      <span class="marca-paso" aria-hidden="true">{% if hecho %}✓{% endif %}</span>
+      <a href="{{ enlace }}">{{ texto }}</a>
+      {% if hecho %}<span class="solo-lector">(hecho)</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% elif total_fincas == 0 %}
+<div class="vacio">
+  <h3>Aún no tienes fincas asignadas</h3>
+  <p>Cuando quien administra la empresa te asigne una finca, aquí verás su trabajo del día.</p>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if panel %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+{% load static %}<script src="{% static 'js/panel.js' %}"></script>
+{% endif %}{% endblock %}

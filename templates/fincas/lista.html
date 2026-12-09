@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Fincas{% endblock %}
+{% block nav_fincas %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Fincas</h1></div>
+  {% if 'fincas.administrar' in permisos_empresa %}<a class="boton" href="{% url 'fincas:crear' slug_empresa=empresa.slug %}">Nueva finca</a>{% endif %}
+</div>
+{% if fincas %}
+<div class="tabla-envoltura">
+<table>
+  <thead><tr><th>Nombre</th><th>Ubicación</th><th>Responsable</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for finca in fincas %}
+    <tr>
+      <td><a href="{% url 'fincas:detalle' slug_empresa=empresa.slug pk=finca.pk %}"><strong>{{ finca.nombre }}</strong></a></td>
+      <td>{{ finca.municipio }}{% if finca.municipio and finca.departamento %}, {% endif %}{{ finca.departamento }}{% if not finca.municipio and not finca.departamento %}—{% endif %}</td>
+      <td>{% if finca.responsable %}{{ finca.responsable.usuario.nombre_completo }}{% else %}—{% endif %}</td>
+      <td><span class="etiqueta-estado{% if finca.estado != 'activa' %} apagada{% endif %}">{{ finca.get_estado_display }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="vacio">
+  {% if 'fincas.administrar' in permisos_empresa %}
+  <h3>Aún no hay fincas</h3>
+  <p>Registra la primera para empezar a organizar tus animales y a tu equipo.</p>
+  <a class="boton" href="{% url 'fincas:crear' slug_empresa=empresa.slug %}">Crear la primera finca</a>
+  {% else %}
+  <h3>No tienes fincas asignadas</h3>
+  <p>Pídele a quien administra la empresa que te asigne una.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

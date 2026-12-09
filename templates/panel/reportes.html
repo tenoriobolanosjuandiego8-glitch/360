@@ -1,0 +1,12 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Reportes</h1><p class="ayuda">Elige un periodo y descarga el resultado en CSV para abrirlo en Excel.</p></div></div>
+{% if reportes %}
+<ul class="lista-reportes">
+  {% for r in reportes %}<li><a href="{% url 'panel:reporte' slug_empresa=empresa.slug reporte=r.slug %}"><strong>{{ r.titulo }}</strong><span class="ayuda">{{ r.descripcion }}</span></a></li>{% endfor %}
+</ul>
+{% else %}
+<div class="vacio"><h3>No tienes reportes disponibles</h3><p>Tu rol no incluye ningún módulo con reportes.</p></div>
+{% endif %}
+{% endblock %}

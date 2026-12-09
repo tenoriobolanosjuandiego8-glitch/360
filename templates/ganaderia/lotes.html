@@ -1,0 +1,28 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Lotes{% endblock %}
+{% block nav_lotes %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Lotes</h1><p>Grupos de animales dentro de cada finca.</p></div>
+  {% if 'animales.administrar' in permisos_empresa %}<a class="boton" href="{% url 'ganaderia:lote_crear' slug_empresa=empresa.slug %}">Nuevo lote</a>{% endif %}
+</div>
+{% if lotes %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Lote</th><th>Finca</th><th>Descripción</th><th>Estado</th>{% if 'animales.administrar' in permisos_empresa %}<th><span class="solo-lector">Acciones</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for lote in lotes %}
+    <tr>
+      <td><strong>{{ lote.nombre }}</strong></td>
+      <td>{{ lote.finca.nombre }}</td>
+      <td>{{ lote.descripcion|default:"—" }}</td>
+      <td><span class="etiqueta-estado{% if not lote.activo %} apagada{% endif %}">{% if lote.activo %}Activo{% else %}Inactivo{% endif %}</span></td>
+      {% if 'animales.administrar' in permisos_empresa %}<td class="acciones-fila"><a class="boton boton-claro boton-pequeno" href="{% url 'ganaderia:lote_editar' slug_empresa=empresa.slug pk=lote.pk %}">Editar</a></td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="vacio"><h3>Aún no hay lotes</h3><p>Crea lotes para agrupar animales, por ejemplo «Novillas de levante».</p>
+{% if 'animales.administrar' in permisos_empresa %}<a class="boton" href="{% url 'ganaderia:lote_crear' slug_empresa=empresa.slug %}">Crear el primer lote</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

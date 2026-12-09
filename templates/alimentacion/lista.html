@@ -1,0 +1,50 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Alimentación{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Alimentación</h1></div>
+  {% if puede_administrar %}<a class="boton" href="{% url 'alimentacion:crear' slug_empresa=empresa.slug %}">Registrar alimentación</a>{% endif %}
+</div>
+<form class="filtros" method="get" role="search">
+  <div class="campo"><label for="{{ filtro.finca.id_for_label }}">{{ filtro.finca.label }}</label>{{ filtro.finca }}</div>
+  <div class="campo"><label for="{{ filtro.desde.id_for_label }}">{{ filtro.desde.label }}</label>{{ filtro.desde }}</div>
+  <div class="campo"><label for="{{ filtro.hasta.id_for_label }}">{{ filtro.hasta.label }}</label>{{ filtro.hasta }}</div>
+  <div class="campo filtros-acciones">
+    <button class="boton" type="submit">Filtrar</button>
+    {% if hay_filtros %}<a class="boton boton-claro" href="{% url 'alimentacion:lista' slug_empresa=empresa.slug %}">Limpiar</a>{% endif %}
+  </div>
+</form>
+{% if registros %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Fecha</th><th>Finca y lote</th><th>Alimento</th><th>Cantidad</th><th>Animales</th><th>Registró</th>{% if puede_administrar %}<th><span class="solo-lectores">Acciones</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for r in registros %}
+    <tr{% if r.anulado %} class="fila-anulada"{% endif %}>
+      <td style="white-space:nowrap">{{ r.fecha|date:"d/m/Y" }}</td>
+      <td>{{ r.finca.nombre }}<br><span class="ayuda">{{ r.lote.nombre|default:"Toda la finca" }}</span></td>
+      <td>{{ r.producto.nombre }}{% if r.anulado %}<br><span class="etiqueta-estado apagada">Anulado</span>{% endif %}</td>
+      <td>{{ r.cantidad|floatformat:"-2" }} {{ r.producto.get_unidad_display|lower }}</td>
+      <td>{{ r.animales_atendidos|default:"—" }}</td>
+      <td>{{ r.registrado_por.nombre_completo|default:"—" }}</td>
+      {% if puede_administrar %}<td>{% if not r.anulado %}
+        <form method="post" action="{% url 'alimentacion:anular' slug_empresa=empresa.slug pk=r.pk %}" onsubmit="return confirm('¿Anular este registro? Se devuelve la cantidad al inventario.');">{% csrf_token %}<button type="submit" class="boton-enlace">Anular</button></form>
+      {% endif %}</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if is_paginated %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">← Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="vacio">
+  {% if hay_filtros %}<h3>No hay registros con esos filtros</h3><p>Prueba quitando alguno o usa «Limpiar».</p>
+  {% else %}<h3>Todavía no hay alimentaciones</h3><p>Cada vez que registres alimento suministrado, se descuenta del inventario de la finca.</p>
+  {% if puede_administrar %}<a class="boton" href="{% url 'alimentacion:crear' slug_empresa=empresa.slug %}">Registrar alimentación</a>{% endif %}{% endif %}
+</div>
+{% endif %}
+{% endblock %}

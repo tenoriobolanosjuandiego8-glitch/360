@@ -1,0 +1,17 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Registrar movimiento{% endblock %}
+{% block nav_animales %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'ganaderia:detalle' slug_empresa=empresa.slug pk=animal.pk %}">← {{ animal.numero_arete }}</a></div>
+<div class="encabezado"><div><h1>Registrar movimiento</h1><p>Animal <span class="arete">{{ animal.numero_arete }}</span> en {{ animal.finca.nombre }}. Venta, salida y muerte cierran el registro del animal; no se pueden deshacer.</p></div></div>
+<div class="panel">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/campos.html" %}
+    <div class="acciones">
+      <button class="boton" type="submit">Registrar</button>
+      <a class="boton boton-claro" href="{% url 'ganaderia:detalle' slug_empresa=empresa.slug pk=animal.pk %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

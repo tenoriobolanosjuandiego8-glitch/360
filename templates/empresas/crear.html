@@ -1,0 +1,12 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Crear empresa{% endblock %}
+{% block acceso %}
+<p class="ayuda"><a href="{% url 'empresas:comenzar' %}">← Volver</a></p>
+<h2>Registra tu empresa</h2>
+<p class="entrada">Empieza con lo básico. Después podrás completar el perfil, crear fincas y sumar a tu equipo.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "includes/campos.html" %}
+  <button class="boton boton-completo" type="submit">Crear empresa</button>
+</form>
+{% endblock %}

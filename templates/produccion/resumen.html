@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Resumen de producción{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'produccion:lista' slug_empresa=empresa.slug %}">← Producción de leche</a></div>
+<div class="encabezado">
+  <div><h1>Resumen de producción</h1><p class="ayuda">Del {{ resumen.desde|date:"d/m/Y" }} al {{ resumen.hasta|date:"d/m/Y" }}, en las fincas a las que tienes acceso.</p></div>
+  <nav class="selector-periodo" aria-label="Periodo">
+    {% for n in opciones_dias %}<a class="boton boton-claro" href="?dias={{ n }}" {% if n == dias %}aria-current="page"{% endif %}>{{ n }} días</a>{% endfor %}
+  </nav>
+</div>
+{% if grafica %}
+<div class="cifras">
+  <div><strong>{{ resumen.total|floatformat:"-1" }} L</strong><span>producidos en el periodo</span></div>
+  <div><strong>{{ resumen.promedio_diario|floatformat:"-1" }} L</strong><span>promedio por día con registros</span></div>
+</div>
+<figure class="grafica">
+  <svg viewBox="0 0 {{ grafica.ancho }} {{ grafica.alto }}" role="img" aria-label="Litros producidos por día">
+    {% for b in grafica.barras %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.ancho }}" height="{{ b.alto }}" rx="2"><title>{{ b.fecha|date:"d/m/Y" }}: {{ b.litros|floatformat:"-1" }} L</title></rect>{% endfor %}
+  </svg>
+  <figcaption>Litros por día. El día más alto: {{ grafica.maximo|floatformat:"-1" }} L.</figcaption>
+</figure>
+<section class="seccion">
+  <h2>Las vacas que más producen</h2>
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>Arete</th><th>Litros</th><th>Días con ordeño</th><th>Promedio por día</th></tr></thead>
+    <tbody>{% for v in resumen.vacas %}
+      <tr>
+        <td><a class="arete" href="{% url 'ganaderia:detalle' slug_empresa=empresa.slug pk=v.animal_id %}">{{ v.animal__numero_arete }}</a>{% if v.animal__nombre %} <span class="ayuda">{{ v.animal__nombre }}</span>{% endif %}</td>
+        <td>{{ v.total|floatformat:"-1" }}</td><td>{{ v.dias }}</td><td>{{ v.promedio|floatformat:"-1" }} L</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% else %}
+<div class="vacio"><h3>Sin ordeños en este periodo</h3><p>Cuando registres litros aparecerán aquí el total, el promedio y la gráfica.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Unirme a una empresa{% endblock %}
+{% block acceso %}
+<p class="ayuda"><a href="{% url 'empresas:comenzar' %}">← Volver</a></p>
+<h2>Únete a tu empresa</h2>
+<p class="entrada">Escribe el código que te dio el administrador. La invitación debe estar hecha para el correo de esta cuenta: <strong>{{ request.user.correo }}</strong>.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "includes/campos.html" %}
+  <button class="boton boton-completo" type="submit">Unirme</button>
+</form>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<div class="app">
+  <header class="barra-movil">
+    <a class="marca" href="{% url 'empresas:inicio' slug_empresa=empresa.slug %}"><span class="arete">360</span> Ganadero 360</a>
+    <button type="button" data-menu-boton aria-expanded="false" aria-controls="menu-lateral" aria-label="Abrir el menú">Menú</button>
+  </header>
+  <div class="fondo-menu" data-menu-fondo hidden></div>
+  <aside class="lateral" id="menu-lateral" data-menu>
+    <a class="marca" href="{% url 'empresas:inicio' slug_empresa=empresa.slug %}"><span class="arete">360</span> Ganadero 360</a>
+    <div class="lateral-empresa">
+      {% if empresa.logo %}<img class="logo-empresa" src="{% url 'empresas:logo' slug_empresa=empresa.slug %}" alt="Logo de {{ empresa.nombre }}">{% endif %}
+      <strong>{{ empresa.nombre }}</strong>
+      <small>{{ membresia.get_rol_display }}</small>
+    </div>
+    <nav aria-label="Principal">
+      <a href="{% url 'empresas:inicio' slug_empresa=empresa.slug %}" {% block nav_inicio %}{% endblock %}>Inicio</a>
+      <a href="{% url 'alertas:lista' slug_empresa=empresa.slug %}" {% if seccion == 'alertas' %}aria-current="page"{% endif %}>Alertas{% if alertas_activas %} <span class="contador" aria-label="{{ alertas_activas }} activas">{{ alertas_activas }}</span>{% endif %}</a>
+      {% if 'fincas.ver' in permisos_empresa %}<a href="{% url 'fincas:lista' slug_empresa=empresa.slug %}" {% block nav_fincas %}{% endblock %}>Fincas</a>{% endif %}
+      {% if 'animales.ver' in permisos_empresa %}<a href="{% url 'ganaderia:lista' slug_empresa=empresa.slug %}" {% block nav_animales %}{% endblock %}>Animales</a>
+      <a class="sub" href="{% url 'ganaderia:razas' slug_empresa=empresa.slug %}" {% block nav_razas %}{% endblock %}>Razas</a>
+      <a class="sub" href="{% url 'ganaderia:lotes' slug_empresa=empresa.slug %}" {% block nav_lotes %}{% endblock %}>Lotes</a>{% endif %}
+      {% if 'salud.ver' in permisos_empresa or 'reproduccion.ver' in permisos_empresa or 'pesajes.ver' in permisos_empresa or 'produccion.ver' in permisos_empresa %}
+      <span class="grupo">Manejo</span>
+      {% if 'salud.ver' in permisos_empresa %}<a href="{% url 'sanidad:lista' slug_empresa=empresa.slug %}" {% if seccion == 'sanidad' %}aria-current="page"{% endif %}>Sanidad</a>{% endif %}
+      {% if 'reproduccion.ver' in permisos_empresa %}<a href="{% url 'reproduccion:lista' slug_empresa=empresa.slug %}" {% if seccion == 'reproduccion' %}aria-current="page"{% endif %}>Reproducción</a>{% endif %}
+      {% if 'pesajes.ver' in permisos_empresa %}<a href="{% url 'pesajes:lista' slug_empresa=empresa.slug %}" {% if seccion == 'pesajes' %}aria-current="page"{% endif %}>Pesajes</a>{% endif %}
+      {% if 'produccion.ver' in permisos_empresa %}<a href="{% url 'produccion:lista' slug_empresa=empresa.slug %}" {% if seccion == 'produccion' %}aria-current="page"{% endif %}>Producción de leche</a>{% endif %}
+      {% endif %}
+      {% if 'alimentacion.ver' in permisos_empresa or 'inventario.ver' in permisos_empresa %}
+      <span class="grupo">Operación</span>
+      {% if 'alimentacion.ver' in permisos_empresa %}<a href="{% url 'alimentacion:lista' slug_empresa=empresa.slug %}" {% if seccion == 'alimentacion' %}aria-current="page"{% endif %}>Alimentación</a>{% endif %}
+      {% if 'inventario.ver' in permisos_empresa %}<a href="{% url 'inventario:lista' slug_empresa=empresa.slug %}" {% if seccion == 'inventario' %}aria-current="page"{% endif %}>Inventario</a>{% endif %}
+      {% endif %}
+      {% if 'tareas.ver' in permisos_empresa or 'finanzas.ver' in permisos_empresa or 'empleados.ver' in permisos_empresa %}
+      <span class="grupo">Gestión</span>
+      {% if 'tareas.ver' in permisos_empresa %}<a href="{% url 'tareas:lista' slug_empresa=empresa.slug %}" {% if seccion == 'tareas' %}aria-current="page"{% endif %}>Tareas</a>{% endif %}
+      {% if 'finanzas.ver' in permisos_empresa %}<a href="{% url 'finanzas:lista' slug_empresa=empresa.slug %}" {% if seccion == 'finanzas' %}aria-current="page"{% endif %}>Finanzas</a>{% endif %}
+      {% if 'empleados.ver' in permisos_empresa %}<a href="{% url 'empleados:lista' slug_empresa=empresa.slug %}" {% if seccion == 'empleados' %}aria-current="page"{% endif %}>Empleados</a>{% endif %}
+      {% if 'reportes.ver' in permisos_empresa %}<a href="{% url 'panel:reportes' slug_empresa=empresa.slug %}" {% if seccion == 'reportes' %}aria-current="page"{% endif %}>Reportes</a>{% endif %}
+      {% endif %}
+      <span class="grupo">Descanso</span>
+      <a href="{% url 'juego:jugar' slug_empresa=empresa.slug %}" {% if seccion == 'juego' %}aria-current="page"{% endif %}>Lluvia de leche</a>
+      <a href="{% url 'juego:hacienda' slug_empresa=empresa.slug %}" {% if seccion == 'hacienda' %}aria-current="page"{% endif %}>Mi hacienda</a>
+      {% if 'miembros.ver' in permisos_empresa or 'empresa.administrar' in permisos_empresa or 'auditoria.ver' in permisos_empresa %}
+      <span class="grupo">Administración</span>
+      {% if 'miembros.ver' in permisos_empresa %}<a href="{% url 'empresas:miembros' slug_empresa=empresa.slug %}" {% block nav_equipo %}{% endblock %}>Equipo</a>{% endif %}
+      {% if 'miembros.administrar' in permisos_empresa %}<a href="{% url 'empresas:invitaciones' slug_empresa=empresa.slug %}" {% block nav_invitaciones %}{% endblock %}>Invitaciones</a>{% endif %}
+      {% if 'empresa.administrar' in permisos_empresa %}<a href="{% url 'empresas:configuracion' slug_empresa=empresa.slug %}" {% block nav_configuracion %}{% endblock %}>Datos de la empresa</a>{% endif %}
+      {% if 'auditoria.ver' in permisos_empresa %}<a href="{% url 'auditoria:actividad' slug_empresa=empresa.slug %}" {% block nav_actividad %}{% endblock %}>Actividad</a>{% endif %}
+      {% endif %}
+    </nav>
+    <div class="lateral-pie">
+      <div class="persona">{{ request.user.nombre_completo }}<small>{{ request.user.correo }}</small></div>
+      <a href="{% url 'empresas:seleccionar' %}">Cambiar de empresa</a>
+      <a href="{% url 'cuentas:perfil' %}">Mi perfil</a>
+      <form method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
+    </div>
+  </aside>
+  <nav class="barra-inferior" aria-label="Accesos rápidos">
+    <a href="{% url 'empresas:inicio' slug_empresa=empresa.slug %}" style="--icono:var(--i-inicio)" {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %}><span>Inicio</span></a>
+    <a href="{% url 'alertas:lista' slug_empresa=empresa.slug %}" style="--icono:var(--i-alertas)" {% if seccion == 'alertas' %}aria-current="page"{% endif %}><span>Alertas</span>{% if alertas_activas %}<i class="contador">{{ alertas_activas }}</i>{% endif %}</a>
+    {% if 'animales.ver' in permisos_empresa %}<a href="{% url 'ganaderia:lista' slug_empresa=empresa.slug %}" style="--icono:var(--i-animales)"><span>Animales</span></a>{% endif %}
+    {% if 'tareas.ver' in permisos_empresa %}<a href="{% url 'tareas:lista' slug_empresa=empresa.slug %}" style="--icono:var(--i-tareas)" {% if seccion == 'tareas' %}aria-current="page"{% endif %}><span>Tareas</span></a>{% endif %}
+    <button type="button" data-menu-boton aria-expanded="false" aria-controls="menu-lateral" style="--icono:var(--i-menu)"><span>Más</span></button>
+  </nav>
+  <main class="contenido" id="principal">
+    {% include "includes/avisos.html" %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

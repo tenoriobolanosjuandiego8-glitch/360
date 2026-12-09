@@ -1,0 +1,47 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Inventario</h1></div>
+  {% if 'inventario.administrar' in permisos_empresa %}<a class="boton" href="{% url 'inventario:crear' slug_empresa=empresa.slug %}">Nuevo producto</a>{% endif %}
+</div>
+<form class="filtros" method="get" role="search">
+  <div class="campo"><label for="{{ filtro.q.id_for_label }}">{{ filtro.q.label }}</label>{{ filtro.q }}</div>
+  <div class="campo"><label for="{{ filtro.finca.id_for_label }}">{{ filtro.finca.label }}</label>{{ filtro.finca }}</div>
+  <div class="campo"><label for="{{ filtro.categoria.id_for_label }}">{{ filtro.categoria.label }}</label>{{ filtro.categoria }}</div>
+  <div class="campo campo-casilla-filtro"><div class="campo-casilla">{{ filtro.bajo }}<label for="{{ filtro.bajo.id_for_label }}">{{ filtro.bajo.label }}</label></div></div>
+  <div class="campo filtros-acciones">
+    <button class="boton" type="submit">Filtrar</button>
+    {% if hay_filtros %}<a class="boton boton-claro" href="{% url 'inventario:lista' slug_empresa=empresa.slug %}">Limpiar</a>{% endif %}
+  </div>
+</form>
+{% if productos %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Producto</th><th>Finca</th><th>Categoría</th><th>Existencia</th></tr></thead>
+  <tbody>
+  {% for p in productos %}
+    <tr>
+      <td><a href="{% url 'inventario:detalle' slug_empresa=empresa.slug pk=p.pk %}">{{ p.nombre }}</a>{% if not p.activo %} <span class="etiqueta-estado apagada">Inactivo</span>{% endif %}</td>
+      <td>{{ p.finca.nombre }}</td>
+      <td>{{ p.get_categoria_display }}</td>
+      <td>{{ p.cantidad_actual|floatformat:"-2" }} {{ p.get_unidad_display|lower }}{% if p.bajo_minimo %} <span class="etiqueta-estado alerta">Bajo</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if is_paginated %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">← Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="vacio">
+  {% if hay_filtros %}<h3>No hay productos con esos filtros</h3><p>Prueba quitando alguno o usa «Limpiar».</p>
+  {% else %}<h3>Aún no hay productos</h3><p>Registra alimentos, medicamentos e insumos para saber cuánto tienes en cada finca.</p>
+  {% if 'inventario.administrar' in permisos_empresa %}<a class="boton" href="{% url 'inventario:crear' slug_empresa=empresa.slug %}">Crear el primer producto</a>{% endif %}
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

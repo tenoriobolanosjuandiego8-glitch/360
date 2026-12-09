@@ -1,0 +1,55 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>{{ titulo }}</h1></div>
+  <div class="acciones" style="margin:0">
+    {% for etiqueta, nombre_url in acciones_extra %}<a class="boton boton-claro" href="{% url nombre_url slug_empresa=empresa.slug %}">{{ etiqueta }}</a>{% endfor %}
+    {% if puede_administrar %}<a class="boton" href="{% url espacio|add:':crear' slug_empresa=empresa.slug %}">{{ etiqueta_nuevo }}</a>{% endif %}
+  </div>
+</div>
+
+<form class="filtros" method="get" role="search">
+  <div class="campo"><label for="{{ filtro.q.id_for_label }}">{{ filtro.q.label }}</label>{{ filtro.q }}</div>
+  <div class="campo"><label for="{{ filtro.finca.id_for_label }}">{{ filtro.finca.label }}</label>{{ filtro.finca }}</div>
+  {% if tiene_tipo %}<div class="campo"><label for="{{ filtro.tipo.id_for_label }}">{{ filtro.tipo.label }}</label>{{ filtro.tipo }}</div>{% endif %}
+  <div class="campo"><label for="{{ filtro.desde.id_for_label }}">{{ filtro.desde.label }}</label>{{ filtro.desde }}</div>
+  <div class="campo"><label for="{{ filtro.hasta.id_for_label }}">{{ filtro.hasta.label }}</label>{{ filtro.hasta }}</div>
+  <div class="campo filtros-acciones">
+    <button class="boton" type="submit">Filtrar</button>
+    {% if hay_filtros %}<a class="boton boton-claro" href="{% url espacio|add:':lista' slug_empresa=empresa.slug %}">Limpiar</a>{% endif %}
+  </div>
+</form>
+
+{% if registros %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Fecha</th><th>Animal</th>{% if tiene_tipo %}<th>Tipo</th>{% endif %}<th>Detalle</th><th>Registró</th>{% if puede_editar %}<th><span class="solo-lectores">Acciones</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for registro in registros %}
+    <tr>
+      <td style="white-space:nowrap">{{ registro.fecha|date:"d/m/Y" }}</td>
+      <td><a class="arete" href="{% url 'ganaderia:detalle' slug_empresa=empresa.slug pk=registro.animal.pk %}">{{ registro.animal.numero_arete }}</a><br><span class="ayuda">{{ registro.animal.finca.nombre }}</span></td>
+      {% if tiene_tipo %}<td>{{ registro.get_tipo_display }}</td>{% endif %}
+      <td>{{ registro.resumen }}{% if registro.en_retiro %}<br><span class="etiqueta-estado alerta">En retiro hasta {{ registro.fin_de_retiro|date:"d/m/Y" }}</span>{% endif %}{% if registro.proxima_fecha %}<br><span class="ayuda">Próxima: {{ registro.proxima_fecha|date:"d/m/Y" }}</span>{% endif %}</td>
+      <td>{{ registro.registrado_por.nombre_completo|default:"—" }}</td>
+      {% if puede_editar %}<td><a href="{% url espacio|add:':editar' slug_empresa=empresa.slug pk=registro.pk %}">Editar</a></td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if is_paginated %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">← Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="vacio">
+  {% if hay_filtros %}<h3>No hay registros con esos filtros</h3><p>Prueba quitando alguno o usa «Limpiar».</p>
+  {% else %}<h3>Todavía no hay registros</h3><p>{{ texto_vacio }}</p>
+  {% if puede_administrar %}<a class="boton" href="{% url espacio|add:':crear' slug_empresa=empresa.slug %}">{{ etiqueta_nuevo }}</a>{% endif %}
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

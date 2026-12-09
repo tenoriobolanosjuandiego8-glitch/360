@@ -1,0 +1,17 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block nav_fincas %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'fincas:lista' slug_empresa=empresa.slug %}">← Fincas</a></div>
+<div class="encabezado"><div><h1>{{ titulo }}</h1></div></div>
+<div class="panel">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% include "includes/campos.html" %}
+    <div class="acciones">
+      <button class="boton" type="submit">Guardar finca</button>
+      <a class="boton boton-claro" href="{% url 'fincas:lista' slug_empresa=empresa.slug %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

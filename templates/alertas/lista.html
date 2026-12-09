@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Alertas{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Alertas</h1><p class="ayuda">Avisos que el sistema genera con tus datos: tareas, vacunas, partos, retiros y existencias.</p></div>
+  {% if puede_actualizar %}<form method="post" action="{% url 'alertas:actualizar' slug_empresa=empresa.slug %}">{% csrf_token %}<button class="boton boton-claro" type="submit">Actualizar ahora</button></form>{% endif %}
+</div>
+<form class="filtros" method="get">
+  <div class="campo"><label for="severidad">Severidad</label>
+    <select id="severidad" name="severidad"><option value="">Todas</option>{% for valor, etiqueta in severidades %}<option value="{{ valor }}" {% if valor == severidad %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select></div>
+  <div class="campo campo-casilla-filtro"><div class="campo-casilla"><input type="checkbox" id="descartadas" name="descartadas" value="1" {% if ver_descartadas %}checked{% endif %}><label for="descartadas">Ver las descartadas</label></div></div>
+  <div class="campo filtros-acciones"><button class="boton" type="submit">Filtrar</button></div>
+</form>
+{% if alertas %}
+<ul class="lista-alertas">
+  {% for a in alertas %}
+  <li class="alerta alerta-{{ a.severidad }}">
+    <div>
+      <strong>{% if a.enlace %}<a href="{{ a.enlace }}">{{ a.titulo }}</a>{% else %}{{ a.titulo }}{% endif %}</strong>
+      <span class="ayuda">{{ a.detalle }}{% if a.finca %} · {{ a.finca.nombre }}{% endif %}</span>
+    </div>
+    <span class="etiqueta-estado{% if a.severidad == 'urgente' %} alerta{% elif a.severidad == 'info' %} apagada{% else %} tierra{% endif %}">{{ a.get_severidad_display }}</span>
+    {% if not ver_descartadas %}<form method="post" action="{% url 'alertas:descartar' slug_empresa=empresa.slug pk=a.pk %}">{% csrf_token %}<button type="submit" class="boton-enlace neutro">Descartar</button></form>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% if is_paginated %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="vacio"><h3>{% if ver_descartadas %}No hay alertas descartadas{% else %}Todo en orden{% endif %}</h3><p>{% if ver_descartadas %}Las alertas que descartes aparecerán aquí.{% else %}No hay avisos pendientes ahora mismo. Se revisan cada vez que se actualizan las alertas.{% endif %}</p></div>
+{% endif %}
+{% endblock %}

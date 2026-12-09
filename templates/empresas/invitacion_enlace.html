@@ -1,0 +1,19 @@
+{% extends "layouts/acceso.html" %}
+{% block titulo %}Invitación{% endblock %}
+{% block acceso %}
+{% if invitacion %}
+<h2>Te invitaron a {{ invitacion.empresa.nombre }}</h2>
+<p class="entrada">{{ invitacion.invitada_por.nombre_completo }} te invitó con el rol de <strong>{{ invitacion.get_rol_display }}</strong>. La invitación vence el {{ invitacion.vence_en|date:"d/m/Y" }}.</p>
+<form method="post">
+  {% csrf_token %}
+  <div class="acciones" style="margin-top:0">
+    <button class="boton" type="submit" name="accion" value="aceptar">Aceptar invitación</button>
+    <button class="boton boton-claro" type="submit" name="accion" value="rechazar">Rechazar</button>
+  </div>
+</form>
+{% else %}
+<h2>Esta invitación no está disponible</h2>
+<p class="entrada">Puede haber vencido, haberse usado o estar hecha para otro correo. Estás con la cuenta <strong>{{ request.user.correo }}</strong>. Pide una invitación nueva al administrador de la empresa.</p>
+<div class="acciones"><a class="boton boton-claro" href="{% url 'empresas:seleccionar' %}">Ir a mis empresas</a></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<div class="app" style="grid-template-columns:1fr">
+  <main class="contenido" id="principal" style="margin:0 auto">
+    <div class="migas"><a href="{% url 'empresas:seleccionar' %}">← Volver a mis empresas</a></div>
+    {% include "includes/avisos.html" %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

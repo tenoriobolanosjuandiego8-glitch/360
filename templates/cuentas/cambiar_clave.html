@@ -1,0 +1,15 @@
+{% extends "layouts/cuenta.html" %}
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Cambiar contraseña</h1></div></div>
+<div class="panel">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/campos.html" %}
+    <div class="acciones">
+      <button class="boton" type="submit">Guardar contraseña</button>
+      <a class="boton boton-claro" href="{% url 'cuentas:perfil' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

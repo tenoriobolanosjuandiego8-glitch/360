@@ -1,0 +1,23 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Invitación creada{% endblock %}
+{% block nav_invitaciones %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Invitación enviada</h1><p>Le escribimos a {{ invitacion.correo }}. Si prefieres, compártele tú el código o el enlace.</p></div></div>
+<div class="panel">
+  <h3>Código</h3>
+  <div class="fila-copiar">
+    <span class="codigo-invitacion" id="codigo">{{ invitacion.codigo }}</span>
+    <button class="boton boton-claro boton-pequeno" type="button" data-copiar="#codigo">Copiar código</button>
+  </div>
+  <h3>Enlace</h3>
+  <div class="fila-copiar">
+    <span class="enlace-largo" id="enlace">{{ enlace }}</span>
+    <button class="boton boton-claro boton-pequeno" type="button" data-copiar="#enlace">Copiar enlace</button>
+  </div>
+  <p class="ayuda">Rol: {{ invitacion.get_rol_display }}. Vence el {{ invitacion.vence_en|date:"d/m/Y" }}. Solo funciona con la cuenta de {{ invitacion.correo }}.</p>
+  <div class="acciones">
+    <a class="boton" href="{% url 'empresas:invitaciones' slug_empresa=empresa.slug %}">Ver invitaciones</a>
+    <a class="boton boton-claro" href="{% url 'empresas:invitar' slug_empresa=empresa.slug %}">Invitar a otra persona</a>
+  </div>
+</div>
+{% endblock %}

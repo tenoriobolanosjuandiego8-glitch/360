@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Tareas{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Tareas</h1></div>
+  {% if puede_administrar %}<a class="boton" href="{% url 'tareas:crear' slug_empresa=empresa.slug %}">Nueva tarea</a>{% endif %}
+</div>
+<form class="filtros" method="get" role="search">
+  <div class="campo"><label for="{{ filtro.q.id_for_label }}">{{ filtro.q.label }}</label>{{ filtro.q }}</div>
+  <div class="campo"><label for="{{ filtro.estado.id_for_label }}">{{ filtro.estado.label }}</label>{{ filtro.estado }}</div>
+  <div class="campo"><label for="{{ filtro.prioridad.id_for_label }}">{{ filtro.prioridad.label }}</label>{{ filtro.prioridad }}</div>
+  <div class="campo"><label for="{{ filtro.finca.id_for_label }}">{{ filtro.finca.label }}</label>{{ filtro.finca }}</div>
+  <div class="campo campo-casilla-filtro"><div class="campo-casilla">{{ filtro.mias }}<label for="{{ filtro.mias.id_for_label }}">{{ filtro.mias.label }}</label></div></div>
+  <div class="campo filtros-acciones"><button class="boton" type="submit">Filtrar</button>{% if hay_filtros %}<a class="boton boton-claro" href="{% url 'tareas:lista' slug_empresa=empresa.slug %}">Limpiar</a>{% endif %}</div>
+</form>
+{% if tareas %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Tarea</th><th>Asignada a</th><th>Límite</th><th>Prioridad</th><th>Estado</th><th><span class="solo-lectores">Acciones</span></th></tr></thead>
+  <tbody>{% for t in tareas %}
+    <tr{% if not t.abierta %} class="fila-anulada"{% endif %}>
+      <td>{{ t.titulo }}{% if t.finca %}<br><span class="ayuda">{{ t.finca.nombre }}</span>{% endif %}</td>
+      <td>{{ t.asignada_a.usuario.nombre_completo|default:"Sin asignar" }}</td>
+      <td style="white-space:nowrap">{% if t.fecha_limite %}{{ t.fecha_limite|date:"d/m/Y" }}{% if t.vencida %}<br><span class="etiqueta-estado alerta">Vencida</span>{% endif %}{% else %}—{% endif %}</td>
+      <td>{{ t.get_prioridad_display }}</td>
+      <td><span class="etiqueta-estado{% if t.estado == 'cancelada' %} apagada{% elif t.estado == 'en_curso' %} tierra{% endif %}">{{ t.get_estado_display }}</span></td>
+      <td class="acciones-fila">
+        {% for accion, etiqueta in t.acciones %}<form method="post" action="{% url 'tareas:cambiar_estado' slug_empresa=empresa.slug pk=t.pk accion=accion %}">{% csrf_token %}<button type="submit" class="boton-enlace{% if accion != 'cancelar' %} neutro{% endif %}">{{ etiqueta }}</button></form>{% endfor %}
+        {% if puede_administrar %}<a href="{% url 'tareas:editar' slug_empresa=empresa.slug pk=t.pk %}">Editar</a>{% endif %}
+      </td>
+    </tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if is_paginated %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">← Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if parametros %}&{{ parametros }}{% endif %}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="vacio">{% if hay_filtros %}<h3>No hay tareas con esos filtros</h3><p>Usa «Limpiar» para ver todas.</p>{% else %}<h3>No hay tareas</h3><p>Crea tareas y asígnalas para que nada se quede sin hacer.</p>
+{% if puede_administrar %}<a class="boton" href="{% url 'tareas:crear' slug_empresa=empresa.slug %}">Crear la primera</a>{% endif %}{% endif %}</div>
+{% endif %}
+{% endblock %}

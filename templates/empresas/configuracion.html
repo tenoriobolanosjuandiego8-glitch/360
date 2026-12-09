@@ -1,0 +1,20 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Datos de la empresa{% endblock %}
+{% block nav_configuracion %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Datos de la empresa</h1><p>Esta información la ve todo tu equipo.</p></div></div>
+<div class="panel">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% include "includes/campos.html" %}
+    <div class="acciones"><button class="boton" type="submit">Guardar cambios</button></div>
+  </form>
+</div>
+{% if 'empresa.transferir' in permisos_empresa %}
+<div class="zona-peligro">
+  <h2>Propiedad de la empresa</h2>
+  <p class="ayuda">Si otra persona va a quedar a cargo, transfiérele la propiedad. Tú pasarás a ser administrador.</p>
+  <a class="boton boton-peligro" href="{% url 'empresas:transferir_propiedad' slug_empresa=empresa.slug %}">Transferir la propiedad</a>
+</div>
+{% endif %}
+{% endblock %}

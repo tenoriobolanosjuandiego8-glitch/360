@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<div class="acceso">
+  <aside class="acceso-marca">
+    <a class="marca" href="{% url 'raiz' %}"><span class="arete">360</span> Ganadero 360</a>
+    <div class="acceso-central">
+      <div class="colgante" aria-hidden="true"><span class="arete arete-grande">0360</span></div>
+      <h1>Tu finca, siempre al día.</h1>
+      <p>Anota, revisa y comparte con tu equipo desde un solo lugar. La información de tu empresa es solo tuya.</p>
+    </div>
+    <div class="acceso-pie">Hecho para la operación ganadera en Colombia.</div>
+  </aside>
+  <main class="acceso-formulario" id="principal">
+    <section class="acceso-caja">
+      <a class="marca marca-movil" href="{% url 'raiz' %}"><span class="arete">360</span> Ganadero 360</a>
+      {% include "includes/avisos.html" %}
+      {% block acceso %}{% endblock %}
+    </section>
+  </main>
+</div>
+{% endblock %}

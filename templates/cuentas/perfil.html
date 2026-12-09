@@ -1,0 +1,17 @@
+{% extends "layouts/cuenta.html" %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Mi perfil</h1><p>{{ request.user.correo }}</p></div></div>
+<div class="panel">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/campos.html" %}
+    <div class="acciones"><button class="boton" type="submit">Guardar cambios</button></div>
+  </form>
+</div>
+<div class="zona-peligro">
+  <h2>Contraseña</h2>
+  <p class="ayuda">Cámbiala si crees que alguien más la conoce.</p>
+  <a class="boton boton-claro" href="{% url 'cuentas:cambiar_clave' %}">Cambiar contraseña</a>
+</div>
+{% endblock %}

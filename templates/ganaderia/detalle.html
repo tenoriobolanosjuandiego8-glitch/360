@@ -1,0 +1,100 @@
+{% extends "layouts/app.html" %}
+{% block titulo %}Animal {{ animal.numero_arete }}{% endblock %}
+{% block nav_animales %}aria-current="page"{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="{% url 'ganaderia:lista' slug_empresa=empresa.slug %}">← Animales</a></div>
+<div class="encabezado">
+  <div>
+    <h1><span class="arete arete-grande" style="font-size:1.7rem">{{ animal.numero_arete }}</span>{% if animal.nombre %} {{ animal.nombre }}{% endif %}</h1>
+    <p><span class="etiqueta-estado{% if animal.estado != 'activo' %} apagada{% endif %}">{{ animal.get_estado_display }}</span></p>
+  </div>
+  {% if 'animales.administrar' in permisos_empresa %}
+  <div class="acciones" style="margin:0">
+    <a class="boton boton-claro" href="{% url 'ganaderia:editar' slug_empresa=empresa.slug pk=animal.pk %}">Editar</a>
+    {% if animal.estado == 'activo' %}<a class="boton" href="{% url 'ganaderia:movimiento' slug_empresa=empresa.slug pk=animal.pk %}">Registrar movimiento</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="ficha-con-foto">
+  {% if animal.foto %}<img class="foto-ficha" src="{% url 'ganaderia:foto' slug_empresa=empresa.slug pk=animal.pk %}" alt="Fotografía del animal {{ animal.numero_arete }}">{% endif %}
+  <div class="panel ancho">
+    <dl class="ficha">
+      <div><dt>Finca</dt><dd>{{ animal.finca.nombre }}</dd></div>
+      <div><dt>Lote</dt><dd>{{ animal.lote.nombre|default:"—" }}</dd></div>
+      <div><dt>Especie</dt><dd>{{ animal.get_especie_display }}</dd></div>
+      <div><dt>Raza</dt><dd>{{ animal.raza.nombre|default:"—" }}</dd></div>
+      <div><dt>Sexo</dt><dd>{{ animal.get_sexo_display }}</dd></div>
+      <div><dt>Fecha de nacimiento</dt><dd>{{ animal.fecha_nacimiento|date:"d/m/Y"|default:"—" }}</dd></div>
+      <div><dt>Edad</dt><dd>{{ animal.edad|default:"—" }}</dd></div>
+      <div><dt>Madre</dt><dd>{{ animal.madre|default:"—" }}</dd></div>
+      <div><dt>Padre</dt><dd>{{ animal.padre|default:"—" }}</dd></div>
+      <div><dt>Procedencia</dt><dd>{{ animal.procedencia|default:"—" }}</dd></div>
+    </dl>
+    {% if animal.observaciones %}<p style="margin-top:20px">{{ animal.observaciones }}</p>{% endif %}
+  </div>
+</div>
+
+{% if resumen_peso is not None %}
+<section class="seccion" style="margin-top:34px">
+  <h2>Peso</h2>
+  {% if peso_reciente %}
+  <div class="cifras">
+    <div><strong>{{ peso_reciente.peso_kg }} kg</strong><span>pesado el {{ peso_reciente.fecha|date:"d/m/Y" }}</span></div>
+    {% if resumen_peso %}<div><strong>{{ resumen_peso.gdp }} g/día</strong><span>ganancia diaria promedio</span></div>{% endif %}
+  </div>
+  <p><a href="{% url 'pesajes:historial' slug_empresa=empresa.slug pk=animal.pk %}">Ver historial y gráfica</a></p>
+  {% else %}<p class="ayuda">Sin pesajes todavía.</p>{% endif %}
+  {% if 'pesajes.administrar' in permisos_empresa and animal.estado == 'activo' %}<a class="boton boton-claro" href="{% url 'pesajes:crear' slug_empresa=empresa.slug %}?animal={{ animal.pk }}">Registrar peso</a>{% endif %}
+</section>
+{% endif %}
+
+{% if eventos_sanitarios is not None %}
+<section class="seccion">
+  <h2>Sanidad</h2>
+  {% if eventos_sanitarios %}
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th></tr></thead>
+    <tbody>{% for e in eventos_sanitarios %}
+      <tr><td style="white-space:nowrap">{{ e.fecha|date:"d/m/Y" }}</td><td>{{ e.get_tipo_display }}</td><td>{{ e.resumen }}{% if e.en_retiro %}<br><span class="etiqueta-estado alerta">En retiro hasta {{ e.fin_de_retiro|date:"d/m/Y" }}</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="ayuda">Sin eventos sanitarios todavía.</p>{% endif %}
+  {% if 'salud.administrar' in permisos_empresa and animal.estado == 'activo' %}<p style="margin-top:12px"><a class="boton boton-claro" href="{% url 'sanidad:crear' slug_empresa=empresa.slug %}?animal={{ animal.pk }}">Registrar evento sanitario</a></p>{% endif %}
+</section>
+{% endif %}
+
+{% if estado_reproductivo is not None %}
+<section class="seccion">
+  <h2>Reproducción</h2>
+  <p><span class="etiqueta-estado{% if estado_reproductivo.codigo == 'sin_datos' or estado_reproductivo.codigo == 'vacia' %} apagada{% endif %}">{{ estado_reproductivo.etiqueta }}</span>
+  {% if estado_reproductivo.fecha_probable_parto %} Parto probable: {{ estado_reproductivo.fecha_probable_parto|date:"d/m/Y" }}{% endif %}</p>
+  {% if eventos_reproductivos %}
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>Fecha</th><th>Evento</th><th>Detalle</th></tr></thead>
+    <tbody>{% for e in eventos_reproductivos %}
+      <tr><td style="white-space:nowrap">{{ e.fecha|date:"d/m/Y" }}</td><td>{{ e.get_tipo_display }}</td><td>{{ e.resumen }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  {% if 'reproduccion.administrar' in permisos_empresa and animal.estado == 'activo' %}<p style="margin-top:12px"><a class="boton boton-claro" href="{% url 'reproduccion:crear' slug_empresa=empresa.slug %}?animal={{ animal.pk }}">Registrar evento reproductivo</a></p>{% endif %}
+</section>
+{% endif %}
+
+<section class="seccion" style="margin-top:34px">
+  <h2>Historial</h2>
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>Fecha</th><th>Qué pasó</th><th>Detalle</th><th>Registró</th></tr></thead>
+    <tbody>
+    {% for m in movimientos %}
+      <tr>
+        <td style="white-space:nowrap">{{ m.fecha|date:"d/m/Y" }}</td>
+        <td>{{ m.get_tipo_display }}{% if m.tipo == 'traslado' %}<br><span class="ayuda">{{ m.finca_origen.nombre }} → {{ m.finca_destino.nombre }}</span>{% elif m.tipo == 'ingreso' and m.finca_destino %}<br><span class="ayuda">A {{ m.finca_destino.nombre }}</span>{% endif %}</td>
+        <td>{{ m.detalle|default:"—" }}</td>
+        <td>{{ m.registrado_por.nombre_completo|default:"—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}
